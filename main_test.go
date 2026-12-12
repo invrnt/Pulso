@@ -52,7 +52,11 @@ func TestStudio(t *testing.T) {
 	call("/project", "", "", false, 403)
 	call("/host", "{}", token, false, 403)
 	call("/save?rev=0", "{}", token, false, 400)
-	data, _ := json.Marshal(initial([]string{"Audios/Aviso.wav"}))
+	seed, err := initial([]string{"Audios/Alert.wav"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, _ := json.Marshal(seed)
 	call("/save?rev=0", string(data), token, false, 200)
 	call("/save?rev=0", string(data), token, false, 409)
 	disk, e := os.ReadFile(path)

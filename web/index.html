@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pulso · Soundboard</title>
+    <style>
+      /* STYLES */
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1><b>≋</b> Pulso</h1>
+      <div class="row">
+        <select id="language" aria-label="Language / Idioma">
+          <option value="en">English</option>
+          <option value="es">Español</option></select
+        ><output id="where"></output
+        ><button id="connect" hidden>
+          <span data-i18n="Pair phone">Pair phone</span>
+        </button>
+      </div>
+    </header>
+    <div role="status" id="notice"></div>
+    <form id="pair" hidden>
+      <label
+        ><span data-i18n="Windows PIN">Windows PIN</span
+        ><input
+          id="pin"
+          inputmode="numeric"
+          pattern="[0-9]{8}"
+          required
+          maxlength="8" /></label
+      ><button class="primary"><span data-i18n="Pair">Pair</span></button>
+    </form>
+    <main id="board" hidden>
+      <section id="qr" hidden>
+        <strong
+          ><span data-i18n="Scan with your phone camera"
+            >Scan with your phone camera</span
+          ></strong
+        >
+        <p>
+          <span data-i18n="Connect both devices to the same network."
+            >Connect both devices to the same network.</span
+          >
+        </p>
+        <img id="code" alt="QR" />
+        <p id="address"></p>
+        <button id="next">
+          <span data-i18n="Switch network">Switch network</span>
+        </button>
+        <button id="hide"><span data-i18n="Hide QR">Hide QR</span></button>
+        <details>
+          <summary>
+            <span data-i18n="Connection timed out?">Connection timed out?</span>
+          </summary>
+          <p>
+            <span
+              data-i18n="Find your phone’s IPv4 address in its Wi-Fi settings. Pulso will check which network your computer uses to reach it."
+              >Find your phone’s IPv4 address in its Wi-Fi settings. Pulso will
+              check which network your computer uses to reach it.</span
+            >
+          </p>
+          <input
+            id="phoneIP"
+            aria-label="Phone IPv4 address"
+            data-label="Phone IPv4 address"
+            placeholder="192.168.1.35"
+            inputmode="decimal"
+          />
+          <button id="route">
+            <span data-i18n="Find network">Find network</span>
+          </button>
+          <button id="refresh">
+            <span data-i18n="Show all">Show all</span>
+          </button>
+          <p>
+            <span
+              data-i18n="If the page still won’t open, check your firewall and the router’s client isolation setting."
+              >If the page still won’t open, check your firewall and the
+              router’s client isolation setting.</span
+            >
+          </p>
+        </details>
+      </section>
+      <button class="primary" id="activate" hidden>
+        <span data-i18n="Enable audio on Windows">Enable audio on Windows</span>
+      </button>
+      <nav>
+        <select id="bank" aria-label="Palette" data-label="Palette"></select
+        ><button id="add"><span data-i18n="＋ Palette">＋ Palette</span></button
+        ><button id="edit"><span data-i18n="✎ Edit">✎ Edit</span></button>
+        <select
+          id="mode"
+          aria-label="When another pad plays"
+          data-label="When another pad plays"
+        >
+          <option value="0"><span data-i18n="Replace">Replace</span></option>
+          <option value="1"><span data-i18n="Mix">Mix</span></option>
+        </select>
+        <button id="local" hidden>
+          <span data-i18n="Play on this phone">Play on this phone</span>
+        </button>
+      </nav>
+      <details>
+        <summary>
+          <span data-i18n="Palette settings · Import and export"
+            >Palette settings · Import and export</span
+          >
+        </summary>
+        <nav>
+          <button id="rename"><span data-i18n="Rename">Rename</span></button
+          ><button id="size">
+            <span data-i18n="Number of pads">Number of pads</span></button
+          ><button id="remove">
+            <span data-i18n="Delete palette">Delete palette</span>
+          </button>
+          <button id="export">
+            <span data-i18n="Export palette">Export palette</span></button
+          ><button id="import">
+            <span data-i18n="Import palette">Import palette</span></button
+          ><input type="file" id="incoming" accept=".json" hidden />
+          <button id="offline">
+            <span data-i18n="Download offline copy">Download offline copy</span>
+          </button>
+        </nav>
+        <small
+          ><span
+            data-i18n="The HTML file includes every palette and sound. Open it in Chrome to play without a computer."
+            >The HTML file includes every palette and sound. Open it in Chrome
+            to play without a computer.</span
+          ></small
+        >
+      </details>
+      <div id="pads"></div>
+      <footer>
+        <label
+          ><span data-i18n="Volume">Volume</span
+          ><input type="range" id="master" min="0" max="100" />
+          <output id="level"></output></label
+        ><button id="stop">
+          <span data-i18n="■ Stop all">■ Stop all</span>
+        </button>
+      </footer>
+    </main>
+    <div id="shade" hidden>
+      <form id="editor">
+        <h2 id="title"></h2>
+        <label
+          ><span data-i18n="WAV or MP3 file">WAV or MP3 file</span
+          ><input type="file" id="file" accept=".wav,.mp3,audio/mpeg,audio/wav"
+        /></label>
+        <label
+          ><span data-i18n="Name">Name</span
+          ><input id="name" maxlength="64" required
+        /></label>
+        <div class="fields">
+          <label
+            ><span data-i18n="Icon">Icon</span
+            ><input id="icon" maxlength="12" /></label
+          ><label
+            ><span data-i18n="Color">Color</span><input id="color" type="color"
+          /></label>
+          <label
+            ><span data-i18n="Keyboard shortcut">Keyboard shortcut</span
+            ><input id="key" maxlength="1" pattern="[a-zA-Z0-9]"
+          /></label>
+          <label
+            ><span data-i18n="Volume (%)">Volume (%)</span
+            ><input id="vol" type="number" min="0" max="100" required
+          /></label>
+          <label
+            ><span data-i18n="Fade in (s)">Fade in (s)</span
+            ><input
+              id="fadein"
+              type="number"
+              min="0"
+              max="30"
+              step="0.1"
+              required
+          /></label>
+          <label
+            ><span data-i18n="Fade out (s)">Fade out (s)</span
+            ><input
+              id="fadeout"
+              type="number"
+              min="0"
+              max="30"
+              step="0.1"
+              required
+          /></label>
+          <label
+            ><span data-i18n="Playback">Playback</span
+            ><select id="policy">
+              <option value="auto">
+                <span data-i18n="Global">Global</span>
+              </option>
+              <option value="mix"><span data-i18n="Mix">Mix</span></option>
+              <option value="solo">
+                <span data-i18n="Replace">Replace</span>
+              </option>
+            </select></label
+          >
+          <label
+            ><input type="checkbox" id="loop" /><span data-i18n="Loop"
+              >Loop</span
+            ></label
+          >
+        </div>
+        <div class="row">
+          <button class="primary"><span data-i18n="Save">Save</span></button
+          ><button type="button" id="cancel">
+            <span data-i18n="Cancel">Cancel</span></button
+          ><button type="button" id="clear">
+            <span data-i18n="Clear">Clear</span></button
+          ><button type="button" id="move">
+            <span data-i18n="Move to…">Move to…</span>
+          </button>
+        </div>
+      </form>
+    </div>
+    <!-- prettier-ignore -->
+    <script id="bundle" type="application/json">null</script>
+    <script>
+      /* APP */
+    </script>
+  </body>
+</html>

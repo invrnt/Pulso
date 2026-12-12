@@ -1,58 +1,55 @@
-# Pulso · Botonera portátil
+# Pulso
 
-[Descargas estables](https://github.com/invrnt/Pulso/releases/latest) · [Guía de Omarchy](OMARCHY.md) · [Compilaciones](https://github.com/invrnt/Pulso/actions)
+[Español](README.es.md) · [Releases](https://github.com/invrnt/Pulso/releases/latest) · [Builds](https://github.com/invrnt/Pulso/actions/workflows/build.yml) · [MIT](LICENSE)
 
-## Linux y Omarchy x86_64
+Pulso is a portable soundboard for Linux and Windows. Put music cues, jingles and effects on a grid, then trigger them from the keyboard or a phone on the same network. Audio plays through the desktop browser. You can also export a single HTML file for offline playback on a phone.
 
-Extrae Pulso-Omarchy-x86_64.tar.gz y ejecuta `./pulso` en la carpeta Pulso. Para actualizar desde v2.2.0 cierra la aplicación y ejecuta:
+## Get Pulso
 
-    ./pulso --update
+| Platform | Latest stable download | Start |
+| --- | --- | --- |
+| Linux x86_64, including Omarchy | [tar.gz](https://github.com/invrnt/Pulso/releases/latest/download/Pulso-Omarchy-x86_64.tar.gz) | Extract and run `./pulso` in the Pulso folder |
+| Windows x86 or x64 | [ZIP](https://github.com/invrnt/Pulso/releases/latest/download/Pulso-Windows.zip) | Extract all files and run `Pulso.exe` |
+| Android, standalone | [HTML in a ZIP](https://github.com/invrnt/Pulso/releases/latest/download/Pulso-Android.zip) | Extract and open the HTML in a browser that supports local JavaScript |
 
-Consulta la versión con `./pulso --version`. Pulso verifica el SHA-256 de GitHub Releases y sustituye solo el binario que incluye el panel. Conserva Pulso.json, Audios, documentos y scripts. En versiones anteriores sustituye una vez el archivo pulso por el del paquete nuevo. No uses sudo.
+For remote control on Android, just scan the desktop QR code. You do not need the standalone download. The interface starts in English. Choose **Español** in the header to switch languages on that device.
 
-## Compilaciones
+## Install on Linux with one command
 
-Desde Linux x86_64 con Go 1.20.14, zip y tar ejecuta `./build.sh`. Actions prueba y compila en main y en solicitudes de cambios. Para publicar una versión estable sube una etiqueta nueva como `v2.2.1`. El flujo publica Linux, Windows, Android (HTML), el binario del actualizador y SHA256SUMS.
+Run this in Bash as your regular user. Requires Python 3.9+, curl and sha256sum. [Review the installer](https://github.com/invrnt/Pulso/blob/v2.3.0/scripts/install.py).
 
+```bash
+(set -eu; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/invrnt/Pulso/v2.3.0/scripts/install.py -o "$f"; echo "53c0b1a26c5ac1f520c2d6f929b1395b514b823f7276f1408c5554b40931223c  $f" | sha256sum -c - && python3 -I "$f")
+```
 
-## Inicio en Windows
+The command checks the pinned installer against its SHA-256 before running it. The installer checks the latest stable archive against GitHub’s release digest and installs in `~/.local/share/pulso`. This trusts the repository and GitHub’s release metadata. Checksums are not independent signatures.
 
-Extrae el ZIP en una carpeta con permiso de escritura. Ejecuta Pulso.exe, permite acceso solo a redes privadas y conserva la consola abierta. Si el navegador no se abre, copia la dirección completa de la línea PC. Pulsa Activar audio en Windows. Usa una sola pestaña de escritorio, visible mientras controlas desde el móvil, para evitar que el navegador retrase las órdenes en segundo plano.
+Start with `~/.local/bin/pulso`, or `pulso` if that directory is on your PATH. Close Pulso before running `pulso --update`. This replaces only the executable and embedded UI. Run the installer again to refresh the documentation and helper scripts too.
 
-Pulsa Vincular celular y escanea el QR desde la misma red. Cambiar red muestra otra dirección disponible. También puedes abrir en el móvil la dirección Android de la consola e introducir el PIN. Cierra la consola para invalidar el QR y el PIN.
+**Already using a portable folder?** Run `./pulso --update` there from v2.2.0 onward. The installer creates a separate installation and does not migrate your existing files. Back up `Pulso.json` and `Audios/` before moving them. See the [Omarchy guide](OMARCHY.md) for launcher integration and removal.
 
-Cualquier persona vinculada puede editar, descargar y reproducir toda la colección. HTTP no cifra los datos. Usa una red de confianza, evita compartir capturas del QR y no expongas el puerto TCP 8765 a Internet.
+## First session
 
-## Uso
+1. Keep the terminal and one desktop tab open. Click **Enable audio**. Try a sample pad and check the browser’s output device.
+2. Select **Edit**, tap a pad, choose a WAV or MP3 and save. **Done** returns to playback. You can also right-click a pad.
+3. Click **Pair phone**. Scan the code on the same trusted LAN or open the printed HTTP address and enter the PIN. To play directly on the phone, select **Play on this phone**.
+4. **Stop all** or Escape silences the selected output. Ctrl+C in the terminal ends the session and invalidates the QR code.
 
-- Toca un espacio vacío para añadir un WAV o MP3. Para cambiar un botón, usa Editar, selecciona el botón, cambia los campos, guarda y pulsa Listo. También sirve el clic derecho.
-- Elige color, nombre, icono (texto o emoji), volumen, atajo de una letra o cifra, bucle, entrada y salida en segundos. Global sigue el selector Mezclar o Reemplazar. Cada botón puede tener su propia regla.
-- Toca otra vez un bucle para apagarlo con fundido. Detener todo o Escape corta inmediatamente los sonidos de la salida seleccionada. Hay hasta 12 voces simultáneas. Los atajos se aplican a la paleta visible con la página enfocada.
-- Arrastra en modo edición o usa Mover a… para intercambiar dos botones. La sección Configurar paleta permite cambiar el tamaño de 1 a 120, renombrar, eliminar, exportar o importar JSON con los audios. Cada paleta comienza con 30 botones. Máximo 32 paletas.
-- La selección de paleta es independiente por pantalla. Las ediciones, el modo global y el volumen maestro se comparten en la sesión. Espera a que aparezca Guardado en Windows antes de cerrar.
-- Al inicio se leen los WAV y MP3 de Audios si todavía no existe Pulso.json. Tras editar, Pulso.json contiene la colección completa. Copia toda la carpeta para trasladarla y guarda una copia de seguridad del JSON. Añade nuevos sonidos desde el editor. El límite es 64 MiB de JSON, aproximadamente 47 MiB de audios en total. Usa clips cortos. La primera reproducción requiere decodificación.
+**Use a trusted network.** Pulso listens on TCP 8765 on all IPv4 interfaces. HTTP is unencrypted. Paired devices can play, edit and download the entire collection. Keep the QR code, PIN and desktop link private. Never forward this port to the internet. See [security guidance](SECURITY.md).
 
-## Android
+## Working with sounds
 
-Desde el panel vinculado, Sonar en este móvil cambia la salida de las próximas pulsaciones. Detén los sonidos de Windows antes de cambiar si no quieres que sigan sonando allí. Las ediciones siguen sincronizadas mientras haya red.
+- Start with 30 pads. Each of up to 32 palettes can have 1–120 pads. Drag in edit mode or choose **Move to** on a touchscreen.
+- Assign a shortcut, icon, color, gain, fade times and looping per pad. **Mix** layers up to 12 voices. **Replace** fades or stops the previous cue. Tap a looping pad again to end it.
+- **Palette settings** lets you exchange a palette as JSON or download all palettes as an offline HTML file. Offline changes stay separate. Download a new copy after editing if browser storage is unavailable.
+- On first run Pulso reads `Audios/`. After the first save, `Pulso.json` contains the full project, including audio. Add new sounds through the editor. The limit is 64 MiB of JSON, roughly 47 MiB of audio. Use short clips.
 
-Para usarlo sin PC, abre Configurar paleta y elige Descargar versión sin conexión antes de desconectarte. Abre Pulso-portatil.html en un navegador con JavaScript y Web Audio. Pulso-Android.html incluye solo los ejemplos iniciales. Si el visor de archivos muestra código, elige Abrir con Chrome u otro navegador que permita HTML local. Algunos gestores Android lo restringen. Es un archivo web autónomo, no un APK.
+## Compatibility and troubleshooting
 
-El modo sin conexión intenta guardar cambios en IndexedDB si está disponible. Descarga otra copia HTML para conservarlos con seguridad. Puedes importar una paleta JSON de vuelta en Windows. El HTML contiene todos los audios y carece de credenciales de vinculación.
+Use a browser with Web Audio and modern JavaScript. The unsigned Windows build targets Windows 7 through 11 using Go 1.20.14 for legacy compatibility. Older Windows versions and their browsers no longer receive security fixes. Prefer a supported OS. Android file viewers sometimes block local HTML. Try opening the extracted file directly in Chrome.
 
-## Requisitos y verificación
+If pairing times out, open **Connection timed out?** and enter the phone’s Wi-Fi IPv4 address. Check the resulting network, VPN routes, guest Wi-Fi isolation and firewall. If playback is delayed, keep the desktop tab visible.
 
-Ejecutable x86 sin firma para Windows 7, 8, 8.1, 10 y 11 con navegador compatible con Chromium 109 o más reciente. Internet Explorer es incompatible. Windows antiguos y sus últimas versiones de navegador ya no reciben parches. Compatibilidad física pendiente de comprobar. El HTML no requiere instalación de dependencias.
+## Development
 
-Compilar desde Linux con Go 1.20.14, última serie compatible con Windows 7 y 8, ya fuera de soporte:
-
-    go test ./...
-    go vet ./...
-    GOOS=windows GOARCH=386 go build -trimpath -ldflags="-s -w" -o Pulso.exe .
-
-Para la prueba de integración con Chromium y Playwright para Python:
-
-    go build -o /tmp/studioapp .
-    python3 smoke.py /tmp/studioapp
-
-La prueba carga el contenido del archivo exportado en un navegador aislado sin red. No comprueba el gestor de archivos Android ni la salida física del altavoz.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for builds, tests and translations, and [CHANGELOG.md](CHANGELOG.md) for release notes. Pulso uses the [MIT license](LICENSE). The QR library has its [own license](QR-LICENSE.txt).

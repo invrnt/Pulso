@@ -11,20 +11,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v5
+      - uses: actions/setup-go@v6
         with:
           go-version: '1.20.14'
-      - name: Probar y compilar
+      - name: Keep the legacy compiler for Windows 7
+        run: echo "WINDOWS_GO=$(command -v go)" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+      - name: Test and build
         run: |
           if [[ "$GITHUB_REF_TYPE" == tag ]]; then
             ./build.sh "$GITHUB_REF_NAME"
           else
             ./build.sh
           fi
-      - uses: actions/upload-artifact@v4
+      - name: Verify installer and browser behavior
+        run: |
+          python3 -m unittest discover -s tests
+          python3 -m pip install playwright
+          CHROMIUM="$(command -v google-chrome)" python3 tests/smoke.py dist/pulso-linux-amd64
+      - uses: actions/upload-artifact@v6
         with:
           name: pulso
           path: dist/
@@ -36,7 +46,7 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: pulso
           path: dist

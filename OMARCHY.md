@@ -1,22 +1,24 @@
-# Pulso 2 para Omarchy · Linux x86_64
+# Pulso on Omarchy
 
-Extrae el archivo tar.gz en una carpeta donde puedas escribir. Desde una terminal abierta dentro de la carpeta Pulso ejecuta:
+[Español](OMARCHY.es.md) · [Install instructions](README.md)
 
-    ./pulso
+Pulso runs as a regular user on x86_64 Linux. It uses xdg-open to start your preferred browser. If the browser does not open, copy the full PC address from the terminal. Keep it private.
 
-Si perdiste los permisos de ejecución, usa chmod +x pulso. No necesitas sudo. El programa utiliza xdg-open para abrir el navegador predeterminado en Wayland. También puedes copiar la dirección completa de la línea PC en Chromium. 
+## Launcher
 
-1. Pulsa Activar audio en Linux. Comprueba el volumen de la pestaña y la salida de audio seleccionada en Omarchy.
-2. Mantén abiertas la terminal y una sola pestaña del panel del PC, preferiblemente visible. Para finalizar pulsa Ctrl+C en la terminal.
-3. En Vincular celular, escanea el QR desde la misma red privada. Si no conecta, comprueba la dirección elegida y el acceso a TCP 8765 desde tu red local. No expongas el puerto a Internet. Las personas vinculadas pueden editar y descargar tus sonidos. HTTP no cifra la conexión.
-4. Usa Editar para cambiar los botones. Para trasladar tus paletas desde Windows, con Pulso cerrado copia tu Pulso.json junto al ejecutable en una carpeta nueva, o importa las paletas JSON desde el panel.
+After a command-line installation, run:
 
-## Acceso opcional en el menú de Omarchy
+    cd ~/.local/share/pulso
+    ./menu-omarchy.sh
 
-Ejecuta ./menu-omarchy.sh desde la carpeta extraída. Requiere Python 3 únicamente para crear el acceso. Busca Pulso en el lanzador de aplicaciones. Si mueves la carpeta, repite el comando. Para quitar el acceso ejecuta ./menu-omarchy.sh --quitar.
+For a portable copy, run the same script inside its extracted folder. Search for Pulso in your launcher. This optional step uses Python 3 to create a user desktop entry. Run the script again after moving a portable copy.
 
-Consulta README.md para el uso de las paletas y el modo sin conexión del móvil. Las menciones a Windows en los controles equivalen a Linux en esta edición.
+## Pairing
 
-## Android agota el tiempo de espera
+Keep the desktop tab visible and enable audio. For a timeout, try **Pair phone → Connection timed out?**. Enter the phone’s Wi-Fi IPv4 address and choose **Find network**. Open the new QR link over HTTP.
 
-En Vincular celular abre ¿Se agota el tiempo de espera?, escribe la IP del teléfono que figura en los detalles de su Wi-Fi y pulsa Buscar red. Escanea el nuevo QR y abre el enlace HTTP en Chrome. Si no carga, mantén Pulso abierto y ejecuta ./diagnostico.sh en otra terminal dentro de esta carpeta. Solo consulta la ruta y el servidor local. No modifica el cortafuegos. Si usas UFW y autorizas el teléfono, retira la regla al terminar, especialmente si cambia la IP. No abras el puerto en el router.
+If needed, run `./diagnostico.sh` in the Pulso directory with the server running. It checks the route and local HTTP service. It prints suggested UFW commands without changing firewall rules. Review the interface and IP, and revoke temporary access when done.
+
+## Removal
+
+Close Pulso. Run `./menu-omarchy.sh --remove` if you created a launcher. For a command-line install, remove the symlink `~/.local/bin/pulso` after checking its target. Back up `Pulso.json` and `Audios/` before removing your installation directory. A portable copy can be moved as a single folder.

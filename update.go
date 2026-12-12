@@ -19,7 +19,7 @@ const repository = "invrnt/Pulso"
 
 func update(exe string, client *http.Client) error {
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
-		return fmt.Errorf("descarga la versión de tu plataforma en https://github.com/%s/releases/latest", repository)
+		return fmt.Errorf("download your platform package at https://github.com/%s/releases/latest", repository)
 	}
 	res, err := client.Get("https://api.github.com/repos/" + repository + "/releases/latest")
 	if err != nil {
@@ -27,7 +27,7 @@ func update(exe string, client *http.Client) error {
 	}
 	defer res.Body.Close()
 	if res.StatusCode != 200 {
-		return fmt.Errorf("no se pudo consultar la última versión estable (%s)", res.Status)
+		return fmt.Errorf("could not check the latest stable release (%s)", res.Status)
 	}
 	var release struct {
 		Tag    string `json:"tag_name"`
@@ -40,7 +40,7 @@ func update(exe string, client *http.Client) error {
 		return err
 	}
 	if release.Tag == version {
-		fmt.Println("Pulso ya está actualizado:", version)
+		fmt.Println("Pulso is up to date:", version)
 		return nil
 	}
 	for _, a := range release.Assets {
@@ -48,7 +48,7 @@ func update(exe string, client *http.Client) error {
 			continue
 		}
 		if a.URL != "https://github.com/"+repository+"/releases/download/"+release.Tag+"/"+a.Name || !strings.HasPrefix(a.Digest, "sha256:") || len(a.Digest) != 71 {
-			return fmt.Errorf("origen o huella de la versión no válidos")
+			return fmt.Errorf("invalid release source or checksum")
 		}
 		r, e := client.Get(a.URL)
 		if e != nil {
@@ -56,15 +56,15 @@ func update(exe string, client *http.Client) error {
 		}
 		defer r.Body.Close()
 		if r.StatusCode != 200 {
-			return fmt.Errorf("descarga fallida (%s)", r.Status)
+			return fmt.Errorf("download failed (%s)", r.Status)
 		}
 		if err = replaceBinary(exe, r.Body, a.Digest); err != nil {
 			return err
 		}
-		fmt.Println("Pulso actualizado a", release.Tag, "· Vuelve a abrir la aplicación.")
+		fmt.Println("Pulso updated to", release.Tag, "· Restart Pulso.")
 		return nil
 	}
-	return fmt.Errorf("la versión %s no incluye el ejecutable Linux x86_64", release.Tag)
+	return fmt.Errorf("release %s has no Linux x86_64 executable", release.Tag)
 }
 
 func replaceBinary(exe string, body io.Reader, digest string) error {
@@ -80,7 +80,7 @@ func replaceBinary(exe string, body io.Reader, digest string) error {
 		return err
 	}
 	if n == 0 || n >= 64<<20 || fmt.Sprintf("sha256:%x", h.Sum(nil)) != digest {
-		return fmt.Errorf("descarga incompleta o SHA-256 incorrecto, se conserva la versión anterior")
+		return fmt.Errorf("download incomplete or SHA-256 mismatch. Kept the previous version")
 	}
 	if err = f.Chmod(0755); err != nil {
 		return err

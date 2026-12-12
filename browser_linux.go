@@ -12,7 +12,7 @@ func openPanel(url string) {
 	}
 	go func() {
 		if err := exec.Command("xdg-open", url).Run(); err != nil {
-			log.Printf("No se pudo abrir el navegador (%v). Copia la dirección PC en tu navegador.", err)
+			log.Printf("Could not open a browser (%v). Copy the PC address into your browser.", err)
 		}
 	}()
 }

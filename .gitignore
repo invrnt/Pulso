@@ -2,3 +2,11 @@
 Pulso.json
 Pulso.json.tmp
 /dist/
+
+__pycache__/
+/pulso
+/Audios/*
+!Audios/Alert.wav
+!Audios/Bell.wav
+!Audios/Exit.wav
+!Audios/Victory.wav
