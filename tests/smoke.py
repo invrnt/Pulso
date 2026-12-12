@@ -29,6 +29,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(pc.locator("#activate")).to_have_text("Enable audio on Linux")
         pc.select_option("#language", "es")
         expect(pc.locator("#activate")).to_have_text("Activar audio en Linux")
+        expect(pc.locator("#mode option")).to_have_text(["Reemplazar", "Mezclar"])
         pc.reload()
         expect(pc.locator("#language")).to_have_value("es")
         pc.select_option("#language", "en")

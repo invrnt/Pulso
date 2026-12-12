@@ -20,6 +20,8 @@ $("language").onchange = (event) => {
     localStorage.setItem("pulso.language", language);
   } catch {}
   applyLanguage();
+  if (!$("shade").hidden)
+    $("title").textContent = translate("Pad ") + (target + 1);
   say("");
   if (project) render();
   if (!$("qr").hidden) $("connect").click();

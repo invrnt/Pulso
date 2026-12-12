@@ -4,7 +4,7 @@ Extrae el archivo tar.gz en una carpeta donde puedas escribir. Desde una termina
 
     ./pulso
 
-Si perdiste los permisos de ejecución, usa chmod +x pulso. No necesitas sudo. El programa utiliza xdg-open para abrir el navegador predeterminado en Wayland. También puedes copiar la dirección completa de la línea PC en Chromium. 
+Si perdiste los permisos de ejecución, usa chmod +x pulso. No necesitas sudo. El programa utiliza xdg-open para abrir el navegador predeterminado en Wayland. También puedes copiar la dirección completa de la línea PC en Chromium.
 
 1. Pulsa Activar audio en Linux. Comprueba el volumen de la pestaña y la salida de audio seleccionada en Omarchy.
 2. Mantén abiertas la terminal y una sola pestaña del panel del PC, preferiblemente visible. Para finalizar pulsa Ctrl+C en la terminal.
