@@ -1,0 +1,99 @@
+"""Linux integration test. Requires Chromium and Python Playwright."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from subprocess import Popen
+import os, shutil, sys
+from playwright.sync_api import sync_playwright, expect
+
+with TemporaryDirectory() as tmp, sync_playwright() as pw:
+    base=Path(tmp)
+    shutil.copytree('Audios',base/'Audios')
+    binary=shutil.copy(sys.argv[1],base)
+    proc=Popen([binary],env=dict(os.environ,PULSO_NO_OPEN="1"),stdout=-1,text=True)
+    try:
+        proc.stdout.readline()
+        url=proc.stdout.readline().split()[1]
+        browser=pw.chromium.launch(executable_path=shutil.which('chromium'))
+        pc=browser.new_page()
+        phone=browser.new_page(viewport={'width':390,'height':790})
+        for page in (pc,phone):
+            page.on("pageerror",lambda e: print("JS",e))
+            page.set_default_timeout(4000)
+        pc.goto(url)
+        expect(pc.locator('#activate')).to_contain_text('Linux')
+        pc.click('#activate')
+        pc.click('#connect')
+        expect(pc.locator('#code')).to_be_visible()
+        if os.getenv('TEST_QR'):
+            import base64,io,ipaddress,zxingcpp,http.client
+            from PIL import Image
+            src=pc.locator('#code').get_attribute('src')
+            decoded=zxingcpp.read_barcode(Image.open(io.BytesIO(base64.b64decode(src.split(',')[1])))).text
+            assert decoded.split('#')[1]==url.split('#')[1]
+            ip=decoded.split('/')[2].split(':')[0]
+            conn=http.client.HTTPConnection(ip,8765,timeout=3)
+            conn.request("GET","/")
+            assert b'Pulso' in conn.getresponse().read()
+            conn.request("POST","/project",headers={"X-Pulso":decoded.split('#')[1]})
+            assert conn.getresponse().status==200
+            conn.close()
+            pc.locator('#qr summary').click()
+            pc.fill('#phoneIP',str(ipaddress.IPv4Address(int(ipaddress.IPv4Address(ip))^1)))
+            pc.click('#route')
+            expect(pc.locator('#address')).to_contain_text(ip)
+            expect(pc.locator('#code')).to_be_visible()
+            print('QR, LAN, route OK')
+        pc.click('#hide')
+        phone.goto(url.replace('127.0.0.1','localhost'))
+        expect(phone.locator('.pad')).to_have_count(30)
+        phone.click('#edit')
+        phone.locator('.pad').first.click()
+        phone.fill('#name','Prueba')
+        phone.fill('#key','A')
+        phone.check('#loop')
+        phone.click('#editor .primary')
+        expect(pc.locator('.pad').first).to_contain_text('Prueba')
+        phone.click('#edit')
+        phone.locator('.pad').first.click()
+        expect(pc.locator('.playing')).to_have_count(1)
+        phone.click('#stop')
+        expect(pc.locator('.playing')).to_have_count(0)
+        pc.keyboard.press('a')
+        expect(pc.locator('.playing')).to_have_count(1)
+        pc.click('#stop')
+        expect(pc.locator('.playing')).to_have_count(0)
+        phone.click('main > details > summary')
+        with phone.expect_download() as exp:
+            phone.click('#export')
+        palette=base/'one.json'
+        exp.value.save_as(palette)
+        phone.set_input_files('#incoming',palette)
+        expect(pc.locator('#bank option')).to_have_count(2)
+        phone.once("dialog",lambda d:d.accept("8"))
+        phone.click('#size')
+        expect(phone.locator('.pad')).to_have_count(8)
+        phone.click('#local')
+        phone.locator('.pad').first.click()
+        expect(phone.locator('.playing')).to_have_count(1)
+        phone.click('#stop')
+        expect(phone.locator('.playing')).to_have_count(0)
+        with phone.expect_download() as download:
+            phone.click('#offline')
+        path=base/'portable.html'
+        download.value.save_as(path)
+        proc.terminate()
+        proc.wait()
+        phone.context.set_offline(True)
+        phone=browser.new_context(offline=True,viewport={"width":390,"height":790}).new_page()
+        phone.on("pageerror",lambda e: print("JS",e))
+        phone.set_content(path.read_text())
+        expect(phone.locator('.pad').first).to_contain_text('Prueba')
+        phone.locator('.pad').first.click()
+        expect(phone.locator('.playing')).to_have_count(1)
+        phone.click('#stop')
+        expect(phone.locator('.playing')).to_have_count(0)
+        print('OK desktop, mobile, sync, remote loop, stop, offline playback')
+        browser.close()
+    finally:
+        proc.terminate()
+        proc.wait()

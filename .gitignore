@@ -1,0 +1,4 @@
+*.exe
+Pulso.json
+Pulso.json.tmp
+/dist/
