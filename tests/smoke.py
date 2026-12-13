@@ -29,10 +29,23 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(pc.locator("#activate")).to_have_text("Enable audio on Linux")
         pc.select_option("#language", "es")
         expect(pc.locator("#activate")).to_have_text("Activar audio en Linux")
-        expect(pc.locator("#mode option")).to_have_text(["Reemplazar", "Mezclar"])
+        expect(pc.locator(".segments button")).to_have_text(["Reemplazar", "Mezclar"])
         pc.reload()
         expect(pc.locator("#language")).to_have_value("es")
         pc.select_option("#language", "en")
+        if os.getenv("PULSO_SHOTS"):
+            expect(pc.locator(".duration").first).to_contain_text("s")
+            pc.screenshot(path="/tmp/desktop.png", animations="disabled")
+        expect(pc.locator(".pad:visible")).to_have_count(8)
+        pc.click("#morePads")
+        expect(pc.locator(".pad:visible")).to_have_count(30)
+        pc.click("#morePads")
+        pc.click("#theme")
+        expect(pc.locator("html")).to_have_attribute("data-theme", "dark")
+        if os.getenv("PULSO_SHOTS"):
+            pc.screenshot(path="/tmp/dark.png", animations="disabled")
+        pc.reload()
+        expect(pc.locator("html")).to_have_attribute("data-theme", "dark")
         pc.click("#activate")
         pc.click("#connect")
         expect(pc.locator("#code")).to_be_visible()
@@ -64,24 +77,45 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         pc.click("#hide")
         phone.goto(url.replace("127.0.0.1", "localhost"))
         expect(phone.locator(".pad")).to_have_count(30)
+        for width in [320, 390, 768, 844, 1024, 1440, 390]:
+            phone.set_viewport_size({"width": width, "height": 790})
+            assert phone.evaluate(
+                "document.documentElement.scrollWidth <= innerWidth"
+            ), width
+        phone.select_option("#language", "es")
+        if os.getenv("PULSO_SHOTS"):
+            expect(phone.locator("#nowName")).to_have_text("Sin reproducción")
+            expect(phone.locator(".duration").first).to_contain_text("s")
+            phone.screenshot(path="/tmp/mobile.png", animations="disabled")
         phone.click("#edit")
         phone.locator(".pad").first.click()
-        phone.select_option("#language", "es")
         expect(phone.locator("#editor .primary")).to_have_text("Guardar")
+        if os.getenv("PULSO_SHOTS"):
+            phone.screenshot(path="/tmp/editor.png", animations="disabled")
         phone.fill("#name", "Test pad")
         phone.fill("#key", "A")
         phone.check("#loop")
         phone.click("#editor .primary")
         expect(pc.locator(".pad").first).to_contain_text("Test pad")
+
         phone.click("#edit")
         phone.locator(".pad").first.click()
         expect(pc.locator(".playing")).to_have_count(1)
+        expect(pc.locator("#nowName")).to_have_text("Test pad")
+        if os.getenv("PULSO_SHOTS"):
+            pc.screenshot(path="/tmp/play.png", animations="disabled")
         phone.click("#stop")
         expect(pc.locator(".playing")).to_have_count(0)
         pc.keyboard.press("a")
         expect(pc.locator(".playing")).to_have_count(1)
         pc.click("#stop")
         expect(pc.locator(".playing")).to_have_count(0)
+        pc.click("#mute")
+        expect(phone.locator("#level")).to_have_text("0%")
+        pc.click("#mute")
+        expect(phone.locator("#level")).to_have_text("100%")
+        pc.click("#mixMode")
+        expect(phone.locator("#mixMode")).to_have_attribute("aria-pressed", "true")
         phone.click("main > details > summary")
         with phone.expect_download() as exp:
             phone.click("#export")
@@ -90,6 +124,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         phone.set_input_files("#incoming", palette)
         expect(pc.locator("#bank option")).to_have_count(2)
         phone.once("dialog", lambda d: d.accept("8"))
+        phone.click("#settings summary")
         phone.click("#size")
         expect(phone.locator(".pad")).to_have_count(8)
         phone.click("#local")
@@ -98,6 +133,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         phone.click("#stop")
         expect(phone.locator(".playing")).to_have_count(0)
         with phone.expect_download() as download:
+            phone.click("#settings summary")
             phone.click("#offline")
         path = base / "portable.html"
         download.value.save_as(path)

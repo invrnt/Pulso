@@ -63,12 +63,31 @@ function render() {
   $("bank").innerHTML = "";
   project.Banks.forEach((b, i) => $("bank").add(new Option(b.Name, i)));
   $("bank").value = index;
-  $("mode").value = project.Mix ? "1" : "0";
+
+  $("bankName").textContent = bank().Name;
+  $("replaceMode").setAttribute("aria-pressed", String(!project.Mix));
+  $("mixMode").setAttribute("aria-pressed", String(!!project.Mix));
+  $("edit").setAttribute("aria-pressed", String(edit));
+  let last = bank().Pads.length - 1;
+  while (last >= 0 && !bank().Pads[last]) last--;
+  const limit = compact.matches
+    ? Math.max(4, Math.ceil((last + 1) / 2) * 2)
+    : Math.max(8, Math.ceil((last + 2) / 4) * 4);
+  const extra = bank().Pads.length - limit;
+  $("morePads").hidden = edit || extra <= 0;
+  $("morePads").setAttribute("aria-expanded", String(expanded));
+  $("morePads").lastElementChild.textContent = expanded
+    ? translate("Show fewer")
+    : translate("Show more pads") + " (" + extra + ")";
+
   $("master").value = project.Master;
   volume();
   $("pads").innerHTML = "";
   $("edit").className = edit ? "on" : "";
-  $("edit").textContent = edit ? translate("Done") : translate("✎ Edit");
+  $("edit").lastElementChild.textContent = edit
+    ? translate("Done")
+    : translate("Edit");
+  $("edit").firstElementChild.innerHTML = glyph(edit ? "check" : "pen");
   bank().Pads.forEach((p, i) => {
     const b = document.createElement("button");
     b.className = "pad" + (p ? "" : " empty");
@@ -77,15 +96,18 @@ function render() {
       name = document.createElement("strong"),
       time = document.createElement("span"),
       bar = document.createElement("i");
+    b.hidden = !edit && !expanded && i >= limit;
+
+    b.dataset.variant = i % 4;
+    label.className = "padNumber";
     label.textContent =
       String(i + 1).padStart(2, "0") +
-      (p
-        ? "   " +
-          p.Icon +
-          (p.Loop ? " ↻" : "") +
-          (p.Key ? "    [" + p.Key + "]" : "")
-        : "");
-    name.textContent = p ? p.Name : translate("＋ Assign");
+      (p?.Loop ? "  ↻" : "") +
+      (p?.Key ? "   [" + p.Key + "]" : "");
+    name.textContent = p ? p.Name : translate("Assign sound");
+    time.className = "duration";
+    bar.className = "progress";
+    if (!p) time.innerHTML = glyph("plus");
     if (p && !durations.has(p)) {
       const media = new Audio();
       media.preload = "metadata";
@@ -97,16 +119,22 @@ function render() {
     }
     if (p) {
       const c = p.Color || colors[i % 6];
-      b.style.backgroundColor = c;
+      b.style.setProperty("--pad", c);
+      const luminance = [1, 3, 5]
+        .map((i) => parseInt(c.slice(i, i + 2), 16) / 255)
+        .map((v) => (v < 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
       if (
-        parseInt(c.slice(1, 3), 16) * 0.3 +
-          parseInt(c.slice(3, 5), 16) * 0.59 +
-          parseInt(c.slice(5), 16) * 0.11 <
-        145
+        luminance[0] * 0.2126 + luminance[1] * 0.7152 + luminance[2] * 0.0722 <
+        0.19
       )
-        b.style.color = "white";
+        b.classList.add("deep");
     }
-    b.append(label, name, time, bar);
+    b.append(label, name, time);
+    if (p) {
+      decoratePad(b, p);
+      b.title = p.Name;
+    }
+    b.appendChild(bar);
     $("pads").appendChild(b);
     b.onclick = () => (edit || !p ? openEdit(i) : trigger(index + "-" + i));
     b.oncontextmenu = (e) => {
@@ -124,9 +152,16 @@ function render() {
       drag = null;
     };
   });
+  updatePlayback();
 }
 function volume() {
   $("level").textContent = $("master").value + "%";
+  $("mute").innerHTML = glyph(+$("master").value ? "volume" : "muted");
+  $("mute").setAttribute(
+    "aria-label",
+    +$("master").value ? translate("Mute") : translate("Unmute"),
+  );
+  $("master").style.setProperty("--pct", $("master").value + "%");
   if (master) master.gain.value = Number($("master").value) / 100;
 }
 async function load() {

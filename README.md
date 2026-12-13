@@ -4,6 +4,15 @@
 
 Pulso is a portable soundboard for Linux and Windows. Put music cues, jingles and effects on a grid, then trigger them from the keyboard or a phone on the same network. Audio plays through the desktop browser. You can also export a single HTML file for offline playback on a phone.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/invrnt/Pulso/main/docs/dark.png">
+  <img src="https://raw.githubusercontent.com/invrnt/Pulso/main/docs/desktop.png" alt="Pulso soundboard with four pads, playback modes and master controls">
+</picture>
+
+[Phone layout](https://raw.githubusercontent.com/invrnt/Pulso/main/docs/mobile.png) · [Pad editor](https://raw.githubusercontent.com/invrnt/Pulso/main/docs/editor.png)
+
+Toggle the sun or moon to change themes. **Show more pads** reveals the unused slots. **Edit** shows every pad. Open **…** beside Edit for palette management and offline export. The bottom bar shows playback, volume, mute and **Stop all**. The interface follows the device’s reduced motion preference.
+
 ## Get Pulso
 
 | Platform | Latest stable download | Start |

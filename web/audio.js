@@ -94,33 +94,48 @@ async function play(id) {
     gain.disconnect();
   };
   src.start();
-  say("▶ " + pad.Name);
+  say("");
 }
 function state() {
   const result = {};
   for (const v of active) result[v.id] = [(ctx.currentTime - v.t) % v.d, v.d];
   return result;
 }
+function playbackTime(v) {
+  if (v[1] < 1) return v[0].toFixed(1) + " / " + v[1].toFixed(2) + " s";
+  return clock(v[0]) + " / " + clock(v[1]);
+}
 function clock(s) {
   return Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
 }
-setInterval(() => {
+function updatePlayback() {
   if (!project) return;
   const status = local || host ? state() : remote;
+  updateTransport(status);
   Array.from($("pads").children).forEach((b, i) => {
     const v = status[index + "-" + i],
       p = bank().Pads[i];
     if (!p) return;
     if (v) durations.set(p, v[1]);
-    b.classList.toggle("playing", !!v);
+    if (b.classList.contains("playing") !== !!v) {
+      b.classList.toggle("playing", !!v);
+      b.querySelector(".launch").innerHTML = glyph(
+        edit ? "pen" : v ? (p.Loop ? "stop" : "wave") : "play",
+      );
+    }
     b.lastChild.style.width = v ? (100 * v[0]) / v[1] + "%" : "0";
-    b.children[2].textContent = v
-      ? clock(v[0]) + " / " + clock(v[1])
+    const displayTime = v
+      ? playbackTime(v)
       : durations.has(p)
-        ? clock(durations.get(p))
+        ? durations.get(p) < 1
+          ? durations.get(p).toFixed(2) + " s"
+          : clock(durations.get(p))
         : p.Volume + "%";
+    if (b.children[2].textContent !== displayTime)
+      b.children[2].textContent = displayTime;
   });
-}, 100);
+}
+setInterval(updatePlayback, 100);
 async function trigger(id) {
   try {
     if (host || local) {
@@ -135,7 +150,7 @@ async function trigger(id) {
           : translate("Sent to Windows"),
       );
     }
-    if (id === "stop") say(translate("■ Stop all"));
+    if (id === "stop") say("");
   } catch (e) {
     say(
       translate(
@@ -167,6 +182,7 @@ document.onkeydown = (e) => {
     /INPUT|SELECT/.test(e.target.tagName)
   )
     return;
+  if (!$("qr").hidden || $("settings").open) return;
   if (e.key === "Escape") return trigger("stop");
   const i = bank().Pads.findIndex((p) => p && p.Key === e.key.toUpperCase());
   if (i >= 0) trigger(index + "-" + i);

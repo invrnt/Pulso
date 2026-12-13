@@ -4,6 +4,15 @@
 
 La interfaz se abre en inglés. Elige **Español** en la parte superior. Cada navegador guarda su preferencia.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/invrnt/Pulso/main/docs/dark.png">
+  <img src="https://raw.githubusercontent.com/invrnt/Pulso/main/docs/desktop.png" alt="Pulso con cuatro botones de sonido, modos de reproducción y controles de volumen">
+</picture>
+
+[Vista móvil](https://raw.githubusercontent.com/invrnt/Pulso/main/docs/mobile.png) · [Editor](https://raw.githubusercontent.com/invrnt/Pulso/main/docs/editor.png)
+
+Cambia de tema con el sol o la luna. **Mostrar más botones** revela las posiciones vacías. **Editar** muestra la paleta completa. Abre **…** junto a Editar para administrar paletas y descargar una copia sin conexión. La barra inferior muestra el sonido activo, el volumen, el silencio y la parada general.
+
 ## Instalación en Linux x86_64
 
 Ejecuta el comando en Bash con Python 3.9 o superior, curl y sha256sum. No requiere sudo. Puedes [revisar el instalador](https://github.com/invrnt/Pulso/blob/v2.3.0/scripts/install.py) antes de usarlo.

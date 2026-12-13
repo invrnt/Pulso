@@ -16,6 +16,9 @@ function openEdit(i) {
   };
   $("title").textContent = translate("Pad ") + (i + 1);
   $("file").value = "";
+  $("fileCaption").textContent = p.Audio
+    ? translate("Replace audio")
+    : translate("Choose audio");
   for (const [id, v] of Object.entries({
     name: p.Name,
     icon: p.Icon,
@@ -28,10 +31,12 @@ function openEdit(i) {
   }))
     $(id).value = v;
   $("loop").checked = !!p.Loop;
-  $("shade").hidden = false;
-  $("name").focus();
+  showDialog("shade");
+  if (matchMedia("(pointer:fine)").matches) $("name").focus();
 }
 $("file").onchange = () => {
+  $("fileCaption").textContent =
+    $("file").files[0]?.name || translate("Choose audio");
   if ($("file").files[0] && !$("name").value)
     $("name").value = $("file").files[0].name.replace(/\.[^.]+$/, "");
 };
@@ -71,21 +76,21 @@ $("editor").onsubmit = async (e) => {
     Mode: $("policy").value,
     Key: short,
   };
-  $("shade").hidden = true;
+  $("shade").close();
   save();
 };
-$("cancel").onclick = () => ($("shade").hidden = true);
+$("cancel").onclick = () => $("shade").close();
 $("clear").onclick = () => {
   if (confirm(translate("Clear this pad?"))) {
     bank().Pads[target] = null;
-    $("shade").hidden = true;
+    $("shade").close();
     save();
   }
 };
 $("move").onclick = () => {
   const i = Number(prompt(translate("Swap with pad number…"))) - 1;
   if (Number.isInteger(i) && i >= 0 && i < bank().Pads.length) {
-    $("shade").hidden = true;
+    $("shade").close();
     swap(target, i);
   }
 };
@@ -99,6 +104,7 @@ $("edit").onclick = () => {
   );
 };
 $("bank").onchange = (e) => {
+  expanded = false;
   index = +e.target.value;
   render();
 };
@@ -142,10 +148,13 @@ $("remove").onclick = () => {
     save();
   }
 };
-$("mode").onchange = (e) => {
-  project.Mix = e.target.value === "1";
-  save();
-};
+for (const mix of [true, false]) {
+  $(mix ? "mixMode" : "replaceMode").onclick = () => {
+    if (!!project.Mix === mix) return;
+    project.Mix = mix;
+    save();
+  };
+}
 $("master").oninput = volume;
 $("master").onchange = (e) => {
   project.Master = +e.target.value;

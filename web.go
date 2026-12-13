@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"embed"
+	"encoding/base64"
 )
 
 //go:embed web/*
@@ -20,8 +21,11 @@ func assemblePanel() []byte {
 		return data
 	}
 	page := bytes.Replace(read("index.html"), []byte("/* STYLES */"), read("style.css"), 1)
+	// Bundle the font and its license in both network and offline editions.
+	page = bytes.Replace(page, []byte("MANROPE_DATA"), []byte(base64.StdEncoding.EncodeToString(read("manrope.woff2"))), 1)
+	page = bytes.Replace(page, []byte("</head>"), []byte("<!--\n"+string(read("OFL.txt"))+"\n-->\n</head>"), 1)
 	scripts := [][]byte{read("state.js"), []byte("const spanish = " + string(read("es.json")))}
-	for _, module := range []string{"language", "board", "editor", "audio", "session"} {
+	for _, module := range []string{"language", "controls", "board", "editor", "audio", "session"} {
 		scripts = append(scripts, read(module+".js"))
 	}
 	return bytes.Replace(page, []byte("/* APP */"), bytes.Join(scripts, []byte("\n;\n")), 1)

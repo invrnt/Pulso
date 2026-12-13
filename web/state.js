@@ -6,13 +6,14 @@ const $ = (id) => document.getElementById(id),
     location.protocol === "content:",
   host = !standalone && location.hostname === "127.0.0.1";
 const colors = [
-  "#74e6c2",
-  "#bdacff",
-  "#ffbb91",
-  "#95d2ff",
-  "#f4d478",
-  "#fb9cb9",
+  "#ffb598",
+  "#cfbdff",
+  "#96e6ce",
+  "#ffda75",
+  "#a3d6ff",
+  "#ffb5cd",
 ];
+let toastTimer;
 let key = location.hash.slice(1),
   project,
   rev = 0,
@@ -35,5 +36,12 @@ const template =
   document.currentScript.textContent +
   "<\/script></body></html>";
 const bank = () => project.Banks[index],
-  say = (s) => ($("notice").textContent = s);
+  say = (s) => {
+    clearTimeout(toastTimer);
+    $("notice").textContent = s;
+    if (s)
+      toastTimer = setTimeout(() => {
+        $("notice").textContent = "";
+      }, 4500);
+  };
 const fail = (e) => say(e.message || String(e));

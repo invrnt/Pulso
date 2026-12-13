@@ -10,19 +10,40 @@
   </head>
   <body>
     <header>
-      <h1><b>≋</b> Pulso</h1>
-      <div class="row">
-        <select id="language" aria-label="Language / Idioma">
-          <option value="en">English</option>
-          <option value="es">Español</option></select
-        ><output id="where"></output
-        ><button id="connect" hidden>
-          <span data-i18n="Pair phone">Pair phone</span>
-        </button>
+      <div class="top">
+        <h1>
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path
+              stroke="currentColor"
+              stroke-width="6.3"
+              stroke-linecap="round"
+              d="M5 22v6m9-16v23m10-30v38m10-28v18m9-13v7"
+            /></svg
+          >Pulso
+        </h1>
+        <output id="where"></output>
+        <div class="row actions">
+          <label class="languages"
+            ><i data-icon="world"></i
+            ><select id="language" aria-label="Language / Idioma">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+            </select></label
+          >
+          <button id="theme" data-label="Dark theme" aria-pressed="false">
+            <i data-icon="moon"></i>
+          </button>
+          <button id="connect" hidden>
+            <i data-icon="qr"></i><span data-i18n="Pair phone">Pair phone</span>
+          </button>
+        </div>
       </div>
     </header>
     <div role="status" id="notice"></div>
     <form id="pair" hidden>
+      <i data-icon="link"></i>
+      <h2 data-i18n="Pair phone">Pair phone</h2>
+      <p data-i18n="Enter the eight digits shown in the desktop terminal."></p>
       <label
         ><span data-i18n="Windows PIN">Windows PIN</span
         ><input
@@ -34,7 +55,7 @@
       ><button class="primary"><span data-i18n="Pair">Pair</span></button>
     </form>
     <main id="board" hidden>
-      <section id="qr" hidden>
+      <dialog id="qr" hidden>
         <strong
           ><span data-i18n="Scan with your phone camera"
             >Scan with your phone camera</span
@@ -83,78 +104,129 @@
             >
           </p>
         </details>
-      </section>
-      <button class="primary" id="activate" hidden>
-        <span data-i18n="Enable audio on Windows">Enable audio on Windows</span>
-      </button>
-      <nav>
-        <select id="bank" aria-label="Palette" data-label="Palette"></select
-        ><button id="add"><span data-i18n="＋ Palette">＋ Palette</span></button
-        ><button id="edit"><span data-i18n="✎ Edit">✎ Edit</span></button>
-        <select
-          id="mode"
-          aria-label="When another pad plays"
-          data-label="When another pad plays"
-        >
-          <option value="0" data-i18n="Replace">Replace</option>
-          <option value="1" data-i18n="Mix">Mix</option>
-        </select>
-        <button id="local" hidden>
-          <span data-i18n="Play on this phone">Play on this phone</span>
-        </button>
-      </nav>
-      <details>
-        <summary>
-          <span data-i18n="Palette settings · Import and export"
-            >Palette settings · Import and export</span
+      </dialog>
+      <div class="toolbar">
+        <div class="palette">
+          <label class="titleSelect"
+            ><span id="bankName"></span><i data-icon="down"></i
+            ><select id="bank" data-label="Palette"></select
+          ></label>
+          <button id="add" data-label="New palette">
+            <i data-icon="plus"></i>
+          </button>
+        </div>
+        <div class="tools">
+          <div
+            class="segments"
+            role="group"
+            data-label="When another pad plays"
           >
+            <button id="replaceMode">
+              <i data-icon="replace"></i><span data-i18n="Replace"></span>
+            </button>
+            <button id="mixMode">
+              <i data-icon="mix"></i><span data-i18n="Mix"></span>
+            </button>
+          </div>
+          <button id="edit"><i data-icon="pen"></i><span></span></button>
+        </div>
+      </div>
+      <details id="settings">
+        <summary data-label="Palette settings · Import and export">
+          <i data-icon="more"></i>
         </summary>
-        <nav>
-          <button id="rename"><span data-i18n="Rename">Rename</span></button
+        <div class="menu">
+          <strong data-i18n="Palette settings">Palette settings</strong>
+          <button id="rename">
+            <i data-icon="pen"></i
+            ><span data-i18n="Rename">Rename</span></button
           ><button id="size">
+            <i data-icon="grid"></i>
             <span data-i18n="Number of pads">Number of pads</span></button
           ><button id="remove">
+            <i data-icon="trash"></i>
             <span data-i18n="Delete palette">Delete palette</span>
           </button>
           <button id="export">
+            <i data-icon="up"></i>
             <span data-i18n="Export palette">Export palette</span></button
           ><button id="import">
+            <i data-icon="download"></i>
             <span data-i18n="Import palette">Import palette</span></button
           ><input type="file" id="incoming" accept=".json" hidden />
           <button id="offline">
+            <i data-icon="phone"></i>
             <span data-i18n="Download offline copy">Download offline copy</span>
           </button>
-        </nav>
-        <small
-          ><span
-            data-i18n="The HTML file includes every palette and sound. Open it in Chrome to play without a computer."
-            >The HTML file includes every palette and sound. Open it in Chrome
-            to play without a computer.</span
-          ></small
-        >
+
+          <small
+            ><span
+              data-i18n="The HTML file includes every palette and sound. Open it in Chrome to play without a computer."
+              >The HTML file includes every palette and sound. Open it in Chrome
+              to play without a computer.</span
+            ></small
+          >
+        </div>
       </details>
       <div id="pads"></div>
+      <button id="morePads" hidden>
+        <i data-icon="down"></i><span></span>
+      </button>
       <footer>
-        <label
-          ><span data-i18n="Volume">Volume</span
-          ><input type="range" id="master" min="0" max="100" />
-          <output id="level"></output></label
-        ><button id="stop">
-          <span data-i18n="■ Stop all">■ Stop all</span>
-        </button>
+        <div class="transport">
+          <div class="now">
+            <div class="meter" aria-hidden="true">
+              <b></b><b></b><b></b><b></b><b></b>
+            </div>
+            <div class="track">
+              <strong id="nowName"></strong><span id="nowState"></span>
+            </div>
+          </div>
+          <button id="activate" hidden>
+            <i data-icon="volume"></i
+            ><span data-i18n="Enable audio on Windows"></span>
+          </button>
+          <button id="local" hidden></button>
+          <div class="gain">
+            <button id="mute" data-label="Mute">
+              <i data-icon="volume"></i>
+            </button>
+            <input
+              type="range"
+              data-label="Volume"
+              id="master"
+              min="0"
+              max="100"
+            /><output id="level"></output>
+          </div>
+          <button id="stop">
+            <i data-icon="stop"></i><span data-i18n="Stop all"></span>
+          </button>
+        </div>
       </footer>
     </main>
-    <div id="shade" hidden>
+    <dialog id="shade" hidden aria-labelledby="title">
       <form id="editor">
-        <h2 id="title"></h2>
+        <div class="editorTitle">
+          <h2 id="title"></h2>
+          <button id="closeEdit" data-label="Close" type="button">
+            <i data-icon="close"></i>
+          </button>
+        </div>
         <label
           ><span data-i18n="WAV or MP3 file">WAV or MP3 file</span
-          ><input type="file" id="file" accept=".wav,.mp3,audio/mpeg,audio/wav"
-        /></label>
+          ><span class="filePicker"
+            ><i data-icon="up"></i><span id="fileCaption"></span
+            ><input
+              type="file"
+              id="file"
+              accept=".wav,.mp3,audio/mpeg,audio/wav" /></span
+        ></label>
         <label
           ><span data-i18n="Name">Name</span
           ><input id="name" maxlength="64" required
         /></label>
+        <div id="swatches" class="row"></div>
         <div class="fields">
           <label
             ><span data-i18n="Icon">Icon</span
@@ -215,7 +287,7 @@
           </button>
         </div>
       </form>
-    </div>
+    </dialog>
     <!-- prettier-ignore -->
     <script id="bundle" type="application/json">null</script>
     <script>

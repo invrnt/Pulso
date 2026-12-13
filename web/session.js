@@ -38,10 +38,10 @@ async function sync() {
 async function qr() {
   $("connect").hidden = false;
   $("connect").onclick = () => {
-    $("qr").hidden = false;
+    showDialog("qr");
     refresh();
   };
-  $("hide").onclick = () => ($("qr").hidden = true);
+  $("hide").onclick = () => $("qr").close();
   $("refresh").onclick = () => refresh();
   $("route").onclick = () => refresh($("phoneIP").value.trim());
   async function refresh(phone = "") {
