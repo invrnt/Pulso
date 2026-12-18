@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0
+
+- Run `pulso update` on Linux x86_64. The previous flag remains supported.
+- Stream local clips with HTTP range support and send only the board to remote controls.
+- Prioritize Wi-Fi, show the PIN and pairing status, and wake the desktop on remote taps.
+- Keep one voice per recording across pads in Mix. Report desktop connection errors separately.
+
 ## 2.4.0
 
 - Material 3 Expressive–inspired soundboard with light and dark themes, inline artwork and an embedded Manrope font under the SIL Open Font License.

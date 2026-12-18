@@ -11,6 +11,8 @@ import (
 const limit = 64 << 20
 
 type Pad struct {
+	Cue                                 int     `json:",omitempty"`
+	Duration                            float64 `json:",omitempty"`
 	Name, Icon, Color, Key, Mode, Audio string
 	Volume, In, Out                     float64
 	Loop                                bool

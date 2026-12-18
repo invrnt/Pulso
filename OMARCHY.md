@@ -22,3 +22,7 @@ If needed, run `./diagnostico.sh` in the Pulso directory with the server running
 ## Removal
 
 Close Pulso. Run `./menu-omarchy.sh --remove` if you created a launcher. For a command-line install, remove the symlink `~/.local/bin/pulso` after checking its target. Back up `Pulso.json` and `Audios/` before removing your installation directory. A portable copy can be moved as a single folder.
+
+## Android hotspot
+
+Join the hotspot on the computer and open a fresh QR code. If the connection times out, check `ip -4 route show default` on the computer. On a hotspot, the Wi-Fi route’s address after `via` is usually the phone. Verify it before entering it in the QR troubleshooting panel. For UFW users, the first suggested command allows that address and the second revokes access. Pulso never runs either command. If client isolation blocks traffic, switch to a network that permits local connections.

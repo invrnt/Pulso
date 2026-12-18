@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -16,6 +17,21 @@ import (
 var version = "dev"
 
 const repository = "invrnt/Pulso"
+
+func stableVersion(tag string) (v [3]uint64, ok bool) {
+	parts := strings.Split(strings.TrimPrefix(tag, "v"), ".")
+	if !strings.HasPrefix(tag, "v") || len(parts) != 3 {
+		return v, false
+	}
+	for i, s := range parts {
+		n, err := strconv.ParseUint(s, 10, 32)
+		if err != nil || strconv.FormatUint(n, 10) != s {
+			return v, false
+		}
+		v[i] = n
+	}
+	return v, true
+}
 
 func update(exe string, client *http.Client) error {
 	if runtime.GOOS != "linux" || runtime.GOARCH != "amd64" {
@@ -38,6 +54,21 @@ func update(exe string, client *http.Client) error {
 	}
 	if err = json.NewDecoder(io.LimitReader(res.Body, 2<<20)).Decode(&release); err != nil {
 		return err
+	}
+	next, ok := stableVersion(release.Tag)
+	if !ok {
+		return fmt.Errorf("invalid stable release tag")
+	}
+	current, stable := stableVersion(version)
+	if stable {
+		for i, n := range next {
+			if n < current[i] {
+				return fmt.Errorf("refusing downgrade from %s to %s", version, release.Tag)
+			}
+			if n > current[i] {
+				break
+			}
+		}
 	}
 	if release.Tag == version {
 		fmt.Println("Pulso is up to date:", version)
@@ -100,7 +131,7 @@ func handleCLI(exe string) bool {
 	switch os.Args[1] {
 	case "--version":
 		fmt.Println("Pulso", version)
-	case "--update":
+	case "update", "--update":
 		if err := update(exe, &http.Client{Timeout: 2 * time.Minute}); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)

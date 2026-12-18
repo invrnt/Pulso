@@ -160,8 +160,20 @@ $("master").onchange = (e) => {
   project.Master = +e.target.value;
   save();
 };
-$("export").onclick = () =>
-  download(bank().Name + ".json", JSON.stringify(bank()), "application/json");
+$("export").onclick = async () => {
+  try {
+    const selected = index,
+      full = await exportProject(),
+      palette = full.Banks[selected];
+    download(
+      palette.Name + ".json",
+      JSON.stringify(palette),
+      "application/json",
+    );
+  } catch (e) {
+    fail(e);
+  }
+};
 $("import").onclick = () => $("incoming").click();
 $("incoming").onchange = async (e) => {
   try {
@@ -201,4 +213,4 @@ $("incoming").onchange = async (e) => {
     e.target.value = "";
   }
 };
-$("offline").onclick = saveOffline;
+$("offline").onclick = () => saveOffline().catch(fail);

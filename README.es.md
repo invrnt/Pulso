@@ -21,18 +21,26 @@ Ejecuta el comando en Bash con Python 3.9 o superior, curl y sha256sum. No requi
 (set -eu; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsSL --proto '=https' --proto-redir '=https' https://raw.githubusercontent.com/invrnt/Pulso/v2.3.0/scripts/install.py -o "$f"; echo "53c0b1a26c5ac1f520c2d6f929b1395b514b823f7276f1408c5554b40931223c  $f" | sha256sum -c - && python3 -I "$f")
 ```
 
-Se verifica el SHA-256 del script antes de ejecutarlo y la huella del paquete publicada por GitHub antes de instalar. Esto depende de la confianza en el repositorio y en GitHub. Inicia con `~/.local/bin/pulso`. Para actualizar, cierra Pulso y ejecuta `~/.local/bin/pulso --update`.
+Se verifica el SHA-256 del script antes de ejecutarlo y la huella del paquete publicada por GitHub antes de instalar. Esto depende de la confianza en el repositorio y en GitHub. Inicia con `~/.local/bin/pulso`. Para actualizar, cierra Pulso y ejecuta `~/.local/bin/pulso update`.
 
 La instalación en `~/.local/share/pulso` es independiente de tu carpeta portátil. Si ya usas Pulso 2.2 o posterior y quieres mantener esa carpeta, utiliza el comando siguiente en ella.
 
 
 ## Linux y Omarchy x86_64
 
-Extrae Pulso-Omarchy-x86_64.tar.gz y ejecuta `./pulso` en la carpeta Pulso. Para actualizar desde v2.2.0 cierra la aplicación y ejecuta:
+Extrae Pulso-Omarchy-x86_64.tar.gz y ejecuta `./pulso` en la carpeta Pulso. Para actualizar desde v2.5.0 cierra la aplicación y ejecuta:
 
-    ./pulso --update
+    ./pulso update
 
 Consulta la versión con `./pulso --version`. Pulso verifica el SHA-256 de GitHub Releases y sustituye solo el binario que incluye el panel. Conserva Pulso.json, Audios, documentos y scripts. En versiones anteriores sustituye una vez el archivo pulso por el del paquete nuevo. No uses sudo.
+
+Si tienes una versión entre 2.2 y 2.4, ejecuta una vez `pulso --update`. Desde 2.5 usa `pulso update`. En una carpeta portable añade `./` al comando. Solo la descarga de actualizaciones requiere internet.
+
+## Mando sin internet
+
+Conecta el PC al punto de acceso del móvil o usa la misma red Wi-Fi. Pulsa **Vincular celular** en el PC y abre el QR en el navegador del teléfono. Si pide un PIN, usa el que aparece bajo el QR. El mando sigue la paleta del PC sin descargar las pistas. Mantén abierta la pestaña del PC. Para tocar sin conexión al PC, exporta el HTML con los audios antes de desconectar.
+
+En **Mezclar**, volver a tocar una grabación la reinicia, incluso desde otro botón. Tocar el mismo botón en bucle lo detiene. Se pueden mezclar pistas diferentes.
 
 ## Compilaciones
 

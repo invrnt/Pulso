@@ -17,7 +17,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         proc.stdout.readline()
         url = proc.stdout.readline().split()[1]
         browser = pw.chromium.launch(
-            executable_path=os.getenv("CHROMIUM") or shutil.which("chromium")
+            args=["--no-proxy-server"],
+            executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),
         )
         pc = browser.new_page()
         phone = browser.new_page(viewport={"width": 390, "height": 790})
@@ -46,7 +47,8 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             pc.screenshot(path="/tmp/dark.png", animations="disabled")
         pc.reload()
         expect(pc.locator("html")).to_have_attribute("data-theme", "dark")
-        pc.click("#activate")
+        if not os.getenv("TEST_QR"):
+            pc.click("#activate")
         pc.click("#connect")
         expect(pc.locator("#code")).to_be_visible()
         if os.getenv("TEST_QR"):
@@ -75,8 +77,53 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             expect(pc.locator("#code")).to_be_visible()
             print("QR, LAN, route OK")
         pc.click("#hide")
-        phone.goto(url.replace("127.0.0.1", "localhost"))
+        media_requests = []
+        phone.on(
+            "request",
+            lambda r: media_requests.append(r.url) if "/media/" in r.url else None,
+        )
+        phone.goto(
+            decoded if os.getenv("TEST_QR") else url.replace("127.0.0.1", "localhost")
+        )
         expect(phone.locator(".pad")).to_have_count(30)
+        if os.getenv("PULSO_TEST_PALETTE"):
+            # A large palette with two different, non-looping recordings.
+            import json
+
+            palette = json.loads(Path(os.environ["PULSO_TEST_PALETTE"]).read_text())
+            palette["Pads"].insert(1, palette["Pads"][0])
+            sample = base / "sample.json"
+            sample.write_text(json.dumps(palette))
+            pc.click("#mixMode")
+            pc.set_input_files("#incoming", sample)
+            phone.wait_for_function("index === 1", timeout=20000)
+            size = phone.evaluate("JSON.stringify(project).length")
+            assert size < 64000 and not media_requests
+            assert pc.evaluate("bank().Pads.map(p=>p?.Name)") == phone.evaluate(
+                "bank().Pads.map(p=>p?.Name)"
+            )
+            pads = phone.locator(".pad")
+            pads.first.click()
+            pc.wait_for_function("active[0]?.media.currentTime > 0.05")
+            print(
+                "Board characters",
+                size,
+                "duration",
+                pc.evaluate("active[0].media.duration"),
+            )
+            for i in (0, 1, 0, 1):
+                pads.nth(i).click()
+                pc.wait_for_function(
+                    f'active.length===1 && active[0].id==="1-{i}" && active[0].started'
+                )
+            pads.nth(2).click()
+            pc.wait_for_function("active.length===2")
+            phone.click("#stop")
+            pc.wait_for_function("!active.length")
+            assert not media_requests and not errors, (media_requests, errors)
+            print("OK large palette, remote Mix, repeated and aliased clips")
+            browser.close()
+            sys.exit()
         for width in [320, 390, 768, 844, 1024, 1440, 390]:
             phone.set_viewport_size({"width": width, "height": 790})
             assert phone.evaluate(
@@ -85,7 +132,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         phone.select_option("#language", "es")
         if os.getenv("PULSO_SHOTS"):
             expect(phone.locator("#nowName")).to_have_text("Sin reproducción")
-            expect(phone.locator(".duration").first).to_contain_text("s")
+            expect(phone.locator(".duration").first).to_contain_text("%")
             phone.screenshot(path="/tmp/mobile.png", animations="disabled")
         phone.click("#edit")
         phone.locator(".pad").first.click()

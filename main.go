@@ -91,6 +91,11 @@ func main() {
 	}
 	pin := fmt.Sprintf("%08d", number)
 	key := hex.EncodeToString(secret[:])
+	st.key = key
+	st.lib, st.data, err = compileLibrary(project, library{}, key)
+	if err != nil {
+		log.Fatal(err)
+	}
 	listener, err := net.Listen("tcp4", ":8765")
 	if err != nil {
 		log.Fatal(err)

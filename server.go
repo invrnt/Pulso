@@ -6,6 +6,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -19,6 +20,10 @@ func handler(key, pin string, st *studio, discover func() []networkLink) http.Ha
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Frame-Options", "DENY")
 		w.Header().Set("Referrer-Policy", "no-referrer")
+		if strings.HasPrefix(r.URL.Path, "/media/") && (r.Method == "GET" || r.Method == "HEAD") {
+			st.serveClip(w, r)
+			return
+		}
 		if r.URL.Path == "/" && r.Method == "GET" {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
 			if host, _, _ := net.SplitHostPort(r.RemoteAddr); !net.ParseIP(host).IsLoopback() {
@@ -55,8 +60,9 @@ func handler(key, pin string, st *studio, discover func() []networkLink) http.Ha
 				return
 			}
 			type card struct {
-				URL, Device string
-				PNG         []byte
+				URL, Device   string
+				PNG           []byte
+				PIN, Firewall string
 			}
 			cards := []card{}
 			links := discover()
@@ -69,7 +75,7 @@ func handler(key, pin string, st *studio, discover func() []networkLink) http.Ha
 					w.WriteHeader(500)
 					return
 				}
-				cards = append(cards, card{link.URL, link.Device, png})
+				cards = append(cards, card{link.URL, link.Device, png, pin, firewallHint(link, r.URL.Query().Get("phone"))})
 			}
 			json.NewEncoder(w).Encode(cards)
 			return

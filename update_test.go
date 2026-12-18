@@ -34,3 +34,14 @@ func TestReplace(t *testing.T) {
 		t.Fatal("lost data")
 	}
 }
+
+func TestStableVersion(t *testing.T) {
+	for _, tag := range []string{"", "v2.3.1-rc", "v2.0", "v2.01.0", "v2.3.4/.."} {
+		if _, ok := stableVersion(tag); ok {
+			t.Fatal(tag)
+		}
+	}
+	if v, ok := stableVersion("v2.10.0"); !ok || v[1] != 10 {
+		t.Fatal(v)
+	}
+}

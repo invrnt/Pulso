@@ -1,9 +1,20 @@
 async function api(path, data) {
-  const response = await fetch("/" + path, {
-    method: "POST",
-    headers: { "X-Pulso": key, "X-Pin": $("pin").value },
-    body: data,
-  });
+  const abort = new AbortController();
+  const timeout = setTimeout(
+    () => abort.abort(),
+    /^(save|project)/.test(path) ? 90000 : 6000,
+  );
+  let response;
+  try {
+    response = await fetch("/" + path, {
+      method: "POST",
+      headers: { "X-Pulso": key, "X-Pin": $("pin").value },
+      body: data,
+      signal: abort.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
   if (response.status === 403) {
     $("pair").hidden = false;
     throw Error(translate("Pair again with the current PIN."));
@@ -33,8 +44,23 @@ function download(name, data, type) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-function saveOffline() {
-  const encoded = JSON.stringify(project).replace(/</g, "\\u003c");
+async function exportProject() {
+  if (standalone) return project;
+  await saves;
+  const response = await api("project");
+  if (Number(response.headers.get("X-Revision")) !== rev)
+    throw Error(
+      translate(
+        "Another device changed this palette. Reloading the latest version.",
+      ),
+    );
+  return response.json();
+}
+async function saveOffline() {
+  const encoded = JSON.stringify(await exportProject()).replace(
+    /</g,
+    "\\u003c",
+  );
   download(
     "Pulso-offline.html",
     template.replace(
@@ -108,7 +134,8 @@ function render() {
     time.className = "duration";
     bar.className = "progress";
     if (!p) time.innerHTML = glyph("plus");
-    if (p && !durations.has(p)) {
+    if (p?.Duration > 0) durations.set(p, p.Duration);
+    if (p && (host || standalone || local) && !durations.has(p)) {
       const media = new Audio();
       media.preload = "metadata";
       media.onloadedmetadata = () => {
@@ -165,10 +192,12 @@ function volume() {
   if (master) master.gain.value = Number($("master").value) / 100;
 }
 async function load() {
-  const r = await api("project"),
+  const r = await api("board"),
     data = await r.json();
   if (pending || !$("shade").hidden) return;
   project = data;
+  const selected = r.headers.get("X-Host-Bank");
+  if (selected !== null) followPalette(+selected);
   rev = Number(r.headers.get("X-Revision"));
   render();
 }
@@ -179,7 +208,8 @@ function save() {
     persist();
     return;
   }
-  if (new Blob([JSON.stringify(project)]).size > 67108864) {
+  const data = JSON.stringify(project);
+  if (new Blob([data]).size > 67108864) {
     alert(
       translate("Collection exceeds 64 MiB. Restoring the last saved version."),
     );
@@ -187,7 +217,7 @@ function save() {
     return;
   }
   pending++;
-  const data = JSON.stringify(project);
+  const upload = data.includes("data:audio/");
   saves = saves
     .then(async () => {
       const r = await api("save?rev=" + rev, data);
@@ -198,5 +228,15 @@ function save() {
       fail(e);
       if (pending === 1) rev = -1;
     })
-    .finally(() => pending--);
+    .finally(async () => {
+      pending--;
+      if (!pending && upload && rev >= 0) {
+        try {
+          await load();
+        } catch (e) {
+          rev = -1;
+          fail(e);
+        }
+      }
+    });
 }

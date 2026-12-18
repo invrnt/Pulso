@@ -26,7 +26,6 @@ let key = location.hash.slice(1),
   active = [],
   pending = 0,
   remote = {},
-  generation = 0,
   drag,
   ready = false;
 const template =

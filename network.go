@@ -2,6 +2,8 @@ package main
 
 import (
 	"net"
+	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 )
@@ -14,15 +16,18 @@ func priority(name string) int {
 	name = strings.ToLower(name)
 	for _, prefix := range []string{"docker", "br-", "veth", "virbr", "tun", "tap", "wg", "tailscale", "zt", "vbox", "vmnet", "vethernet", "vpn"} {
 		if strings.HasPrefix(name, prefix) {
-			return 2
+			return 3
 		}
 	}
-	for _, prefix := range []string{"wl", "en", "eth", "wi-fi", "wlan"} {
+	for _, prefix := range []string{"wl", "wi-fi", "wifi"} {
 		if strings.HasPrefix(name, prefix) {
 			return 0
 		}
 	}
-	return 1
+	if strings.HasPrefix(name, "en") || strings.HasPrefix(name, "eth") {
+		return 1
+	}
+	return 2
 }
 func networks() []networkLink {
 	var links []networkLink
@@ -63,4 +68,18 @@ func routeTo(phone string, links []networkLink) []networkLink {
 		}
 	}
 	return nil
+}
+
+// Only display rules for an explicitly supplied phone. Never change the firewall.
+func firewallHint(link networkLink, phone string) string {
+	ip := net.ParseIP(phone)
+	if runtime.GOOS != "linux" || ip.To4() == nil || !ip.IsPrivate() || !regexp.MustCompile("^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$").MatchString(link.Device) {
+		return ""
+	}
+	pc := strings.TrimSuffix(strings.TrimPrefix(link.URL, "http://"), ":8765/")
+	if !net.ParseIP(pc).IsPrivate() {
+		return ""
+	}
+	rule := "allow in on " + link.Device + " from " + ip.String() + " to " + pc + " port 8765 proto tcp"
+	return "\nsudo ufw " + rule + "\nsudo ufw delete " + rule
 }

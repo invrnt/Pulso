@@ -121,5 +121,10 @@
   "Play": "Reproducir",
   "Open menu": "Abrir menú",
   "Choose audio": "Seleccionar audio",
-  "Replace audio": "Cambiar audio"
+  "Replace audio": "Cambiar audio",
+  "Waiting for phone": "Esperando al móvil",
+  "Phone connected": "Móvil vinculado",
+  "Local control unavailable. Check that Pulso is running.": "Control local no disponible. Comprueba que Pulso siga abierto.",
+  "Connection lost. Reopen the QR link or check Wi-Fi.": "Conexión perdida. Abre nuevamente el enlace QR o revisa el Wi-Fi.",
+  "Trusted network with UFW only. Allow this phone, then revoke access after use.": "Solo para redes de confianza con UFW. Permite este teléfono y revoca el acceso al terminar."
 }

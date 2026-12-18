@@ -33,9 +33,17 @@ Run this in Bash as your regular user. Requires Python 3.9+, curl and sha256sum.
 
 The command checks the pinned installer against its SHA-256 before running it. The installer checks the latest stable archive against GitHub’s release digest and installs in `~/.local/share/pulso`. This trusts the repository and GitHub’s release metadata. Checksums are not independent signatures.
 
-Start with `~/.local/bin/pulso`, or `pulso` if that directory is on your PATH. Close Pulso before running `pulso --update`. This replaces only the executable and embedded UI. Run the installer again to refresh the documentation and helper scripts too.
+Start with `~/.local/bin/pulso`, or `pulso` if that directory is on your PATH. Close Pulso before running `pulso update`. This replaces only the executable and embedded UI. Run the installer again to refresh the documentation and helper scripts too.
 
-**Already using a portable folder?** Run `./pulso --update` there from v2.2.0 onward. The installer creates a separate installation and does not migrate your existing files. Back up `Pulso.json` and `Audios/` before moving them. See the [Omarchy guide](OMARCHY.md) for launcher integration and removal.
+**Already using a portable folder?** Run `./pulso update` there from v2.5.0 onward. The installer creates a separate installation and does not migrate your existing files. Back up `Pulso.json` and `Audios/` before moving them. See the [Omarchy guide](OMARCHY.md) for launcher integration and removal.
+
+For v2.2 through v2.4 run `pulso --update` once. From v2.5 use `pulso update`. Prefix either command with `./` in a portable folder. Only downloading updates requires internet access.
+
+## Remote control without internet
+
+Join the phone’s hotspot from the computer or use the same Wi-Fi network. Open the QR link in the phone browser. If prompted, enter the PIN under the QR. The remote follows the desktop palette without downloading tracks. Keep the desktop tab open. For independent playback, export the offline HTML with audio before disconnecting.
+
+In **Mix**, tapping the same recording again restarts it, even from a different pad. Tapping the same looping pad stops it. Different recordings still overlap.
 
 ## First session
 
