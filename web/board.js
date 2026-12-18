@@ -106,7 +106,7 @@ function render() {
     ? translate("Show fewer")
     : translate("Show more pads") + " (" + extra + ")";
 
-  $("master").value = project.Master;
+  if (!adjusting) $("master").value = project.Master;
   volume();
   $("pads").innerHTML = "";
   $("edit").className = edit ? "on" : "";

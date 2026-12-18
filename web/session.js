@@ -32,6 +32,13 @@ async function sync() {
       )
     ).json();
     if (packet.rev !== rev && !pending && $("shade").hidden) await load();
+    if (!adjusting && !pending && packet.rev === rev) {
+      const level = packet.volume ?? project.Master;
+      if (+$("master").value !== level) {
+        $("master").value = level;
+        volume();
+      }
+    }
     if (host) {
       $("pairState").textContent = packet.paired
         ? translate("Phone connected")
@@ -70,7 +77,7 @@ async function sync() {
     if (!standalone && $("pair").hidden) {
       // The server holds the desktop request until the next command or heartbeat.
       if (host && !misses && !pending && $("shade").hidden) sync();
-      else setTimeout(sync, misses ? 1000 : host ? 80 : 240);
+      else setTimeout(sync, misses ? 1000 : host ? 80 : 100);
     }
   }
 }

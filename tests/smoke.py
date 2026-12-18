@@ -157,6 +157,17 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(pc.locator(".playing")).to_have_count(1)
         pc.click("#stop")
         expect(pc.locator(".playing")).to_have_count(0)
+        for source, target in [(phone, pc), (pc, phone)]:
+            for level in [36, 72, 100]:
+                source.evaluate("""level => {
+                    const slider = document.getElementById("master");
+                    slider.value = level;
+                    slider.dispatchEvent(new Event("input"));
+                }""", level)
+                expect(target.locator("#level")).to_have_text(f"{level}%")
+                assert abs(pc.evaluate("master.gain.value") - level / 100) < 0.001
+            source.dispatch_event("#master", "change")
+            source.evaluate("saves")
         pc.click("#mute")
         expect(phone.locator("#level")).to_have_text("0%")
         pc.click("#mute")

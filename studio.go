@@ -8,22 +8,25 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"sync"
 	"time"
 )
 
 type studio struct {
 	sync.Mutex
-	path       string
-	key        string
-	lib        library
-	wake       chan struct{}
-	remoteSeen time.Time
-	data       []byte
-	rev        int
-	commands   []string
-	status     json.RawMessage
-	seen       time.Time
+	path         string
+	key          string
+	lib          library
+	wake         chan struct{}
+	remoteSeen   time.Time
+	preview      *int
+	previewUntil time.Time
+	data         []byte
+	rev          int
+	commands     []string
+	status       json.RawMessage
+	seen         time.Time
 }
 
 func (s *studio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -73,6 +76,19 @@ func (s *studio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.commands = nil
 	}
 	switch r.URL.Path {
+	case "/volume":
+		level, err := strconv.Atoi(q.Get("level"))
+		if err != nil || level < 0 || level > 100 {
+			w.WriteHeader(400)
+			return
+		}
+		if q.Get("rev") != fmt.Sprint(s.rev) {
+			w.WriteHeader(409)
+			return
+		}
+		s.preview = &level
+		s.previewUntil = time.Now().Add(10 * time.Second)
+		s.signal()
 	case "/command":
 		if q.Get("id") != "stop" && q.Get("rev") != fmt.Sprint(s.rev) {
 			w.WriteHeader(409)
@@ -125,11 +141,11 @@ func (s *studio) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		if r.Context().Err() != nil {
 			return
 		}
-		json.NewEncoder(w).Encode(map[string]any{"rev": s.rev, "commands": s.commands, "paired": time.Since(s.remoteSeen) < 4*time.Second})
+		json.NewEncoder(w).Encode(map[string]any{"volume": s.liveVolume(), "rev": s.rev, "commands": s.commands, "paired": time.Since(s.remoteSeen) < 4*time.Second})
 		s.commands = nil
 	case "/sync":
 		s.remoteSeen = time.Now()
-		json.NewEncoder(w).Encode(map[string]any{"rev": s.rev, "status": s.status})
+		json.NewEncoder(w).Encode(map[string]any{"volume": s.liveVolume(), "rev": s.rev, "status": s.status})
 	default:
 		http.NotFound(w, r)
 	}
@@ -184,6 +200,7 @@ func (s *studio) save(w http.ResponseWriter, rev string, body []byte) {
 	}
 	s.data = data
 	s.lib = lib
+	s.preview = nil
 	s.rev++
 	// Never discard a pending emergency stop when the project changes.
 	queued := s.commands
@@ -196,4 +213,12 @@ func (s *studio) save(w http.ResponseWriter, rev string, body []byte) {
 	}
 	s.signal()
 	fmt.Fprint(w, s.rev)
+}
+
+// Called with the studio locked. Recover if the controller disappears mid-drag.
+func (s *studio) liveVolume() *int {
+	if time.Now().After(s.previewUntil) {
+		return nil
+	}
+	return s.preview
 }

@@ -155,8 +155,36 @@ for (const mix of [true, false]) {
     save();
   };
 }
-$("master").oninput = volume;
+// Keep one request in flight and coalesce pointer events to the latest level.
+let adjusting = false, sendingLevel = false, levelTimer, keepAlive;
+async function previewVolume() {
+  levelTimer = null;
+  if (!adjusting || sendingLevel || standalone) return;
+  sendingLevel = true;
+  const level = $("master").value;
+  try {
+    await api("volume?rev=" + rev + "&level=" + level);
+  } catch (e) {
+    if (adjusting) fail(e);
+  } finally {
+    sendingLevel = false;
+    if (adjusting) {
+      if (level !== $("master").value) levelTimer = setTimeout(previewVolume, 30);
+      else keepAlive = setTimeout(previewVolume, 3000);
+    }
+  }
+}
+$("master").oninput = () => {
+  volume();
+  adjusting = true;
+  clearTimeout(keepAlive);
+  if (!sendingLevel && !levelTimer) levelTimer = setTimeout(previewVolume, 30);
+};
 $("master").onchange = (e) => {
+  adjusting = false;
+  clearTimeout(keepAlive);
+  clearTimeout(levelTimer);
+  levelTimer = null;
   project.Master = +e.target.value;
   save();
 };

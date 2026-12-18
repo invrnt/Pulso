@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.1
+
+- Sync master volume while dragging on the desktop or phone. Save the final level on release.
+
 ## 2.5.0
 
 - Run `pulso update` on Linux x86_64. The previous flag remains supported.
