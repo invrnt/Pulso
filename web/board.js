@@ -164,6 +164,13 @@ function render() {
     b.appendChild(bar);
     $("pads").appendChild(b);
     b.onclick = () => (edit || !p ? openEdit(i) : trigger(index + "-" + i));
+    // Secondary fingers do not reliably generate clicks during a slider drag.
+    b.onpointerdown = (e) => {
+      if (e.pointerType !== "touch" || e.isPrimary || edit || !p) return;
+      if (volumeFinger === null) return;
+      e.preventDefault();
+      trigger(index + "-" + i);
+    };
     b.oncontextmenu = (e) => {
       e.preventDefault();
       openEdit(i);

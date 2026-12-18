@@ -43,6 +43,8 @@ For v2.2 through v2.4 run `pulso --update` once. From v2.5 use `pulso update`. P
 
 Join the phone’s hotspot from the computer or use the same Wi-Fi network. Open the QR link in the phone browser. If prompted, enter the PIN under the QR. The remote follows the desktop palette without downloading tracks. Keep the desktop tab open. For independent playback, export the offline HTML with audio before disconnecting.
 
+On a touchscreen, hold the volume slider with one finger and tap sound pads with another.
+
 In **Mix**, tapping the same recording again restarts it, even from a different pad. Tapping the same looping pad stops it. Different recordings still overlap.
 
 ## First session

@@ -21,7 +21,7 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
             executable_path=os.getenv("CHROMIUM") or shutil.which("chromium"),
         )
         pc = browser.new_page()
-        phone = browser.new_page(viewport={"width": 390, "height": 790})
+        phone = browser.new_page(has_touch=True, viewport={"width": 390, "height": 790})
         errors = []
         for page in (pc, phone):
             page.on("pageerror", lambda e: errors.append(e))
@@ -157,13 +157,52 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(pc.locator(".playing")).to_have_count(1)
         pc.click("#stop")
         expect(pc.locator(".playing")).to_have_count(0)
+        # Keep finger one on the slider while finger two toggles a loop.
+        cdp = phone.context.new_cdp_session(phone)
+        slider = phone.locator("#master").bounding_box()
+        pad = phone.locator(".pad").first.bounding_box()
+
+        def point(box, finger, fraction=0.5):
+            return dict(
+                id=finger,
+                x=box["x"] + fraction * box["width"],
+                y=box["y"] + box["height"] / 2,
+            )
+
+        def touch(kind, *points):
+            cdp.send(
+                "Input.dispatchTouchEvent",
+                dict(type="touch" + kind, touchPoints=list(points)),
+            )
+
+        start = point(slider, 1, 0.97)
+        mid = point(slider, 1)
+        cue = point(pad, 2)
+        touch("Start", start)
+        touch("Move", mid)
+        pc.wait_for_function("Math.abs(master.gain.value - .5) < .05")
+        touch("Start", mid, cue)
+        expect(pc.locator(".playing")).to_have_count(1)
+        touch("Move", point(slider, 1, 0.25), cue)
+        pc.wait_for_function("Math.abs(master.gain.value - .25) < .05")
+        touch("End", cue)
+        touch("Move", start)
+        pc.wait_for_function("master.gain.value > .95")
+        touch("Start", start, cue)
+        expect(pc.locator(".playing")).to_have_count(0)
+        touch("End")
+        phone.evaluate("saves")
+        cdp.detach()
         for source, target in [(phone, pc), (pc, phone)]:
             for level in [36, 72, 100]:
-                source.evaluate("""level => {
+                source.evaluate(
+                    """level => {
                     const slider = document.getElementById("master");
                     slider.value = level;
                     slider.dispatchEvent(new Event("input"));
-                }""", level)
+                }""",
+                    level,
+                )
                 expect(target.locator("#level")).to_have_text(f"{level}%")
                 assert abs(pc.evaluate("master.gain.value") - level / 100) < 0.001
             source.dispatch_event("#master", "change")

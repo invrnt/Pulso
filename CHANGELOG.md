@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.2
+
+- Hold the volume slider with one finger and tap sound pads with another on the mobile remote.
+
 ## 2.5.1
 
 - Sync master volume while dragging on the desktop or phone. Save the final level on release.

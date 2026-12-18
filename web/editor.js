@@ -242,3 +242,11 @@ $("incoming").onchange = async (e) => {
   }
 };
 $("offline").onclick = () => saveOffline().catch(fail);
+
+let volumeFinger = null;
+$("master").onpointerdown = (e) => {
+  if (e.pointerType === "touch" && e.isPrimary) volumeFinger = e.pointerId;
+};
+$("master").onlostpointercapture = (e) => {
+  if (e.pointerId === volumeFinger) volumeFinger = null;
+};

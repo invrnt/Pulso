@@ -40,6 +40,8 @@ Si tienes una versión entre 2.2 y 2.4, ejecuta una vez `pulso --update`. Desde 
 
 Conecta el PC al punto de acceso del móvil o usa la misma red Wi-Fi. Pulsa **Vincular celular** en el PC y abre el QR en el navegador del teléfono. Si pide un PIN, usa el que aparece bajo el QR. El mando sigue la paleta del PC sin descargar las pistas. Mantén abierta la pestaña del PC. Para tocar sin conexión al PC, exporta el HTML con los audios antes de desconectar.
 
+En una pantalla táctil, mantén un dedo en el volumen y toca las pistas con otro.
+
 En **Mezclar**, volver a tocar una grabación la reinicia, incluso desde otro botón. Tocar el mismo botón en bucle lo detiene. Se pueden mezclar pistas diferentes.
 
 ## Compilaciones
