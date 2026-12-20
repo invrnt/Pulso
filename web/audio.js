@@ -51,16 +51,20 @@ async function play(id) {
   const [b, i] = id.split("-").map(Number),
     pad = project.Banks[b]?.Pads[i];
   if (!pad) return;
+  const mixing = pad.Mode === "mix" || (pad.Mode !== "solo" && project.Mix);
   const previous = active.find((v) => v.pad.Audio === pad.Audio);
   if (previous) {
-    if (previous.pad.Loop && previous.id === id && !previous.ending) {
+    if (
+      !previous.ending &&
+      (mixing || (previous.pad.Loop && previous.id === id))
+    ) {
       end(previous);
       return;
     }
     // Also cancel pending playback and fades of the same recording.
     release(previous);
   }
-  if (pad.Mode === "solo" || (pad.Mode !== "mix" && !project.Mix)) stop();
+  if (!mixing) stop();
   if (active.length >= 12) release(active[0]);
   const media = new Audio(),
     src = ctx.createMediaElementSource(media),

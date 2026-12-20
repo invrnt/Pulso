@@ -42,7 +42,7 @@ Conecta el PC al punto de acceso del móvil o usa la misma red Wi-Fi. Pulsa **Vi
 
 En una pantalla táctil, mantén un dedo en el volumen y toca las pistas con otro.
 
-En **Mezclar**, volver a tocar una grabación la reinicia, incluso desde otro botón. Tocar el mismo botón en bucle lo detiene. Se pueden mezclar pistas diferentes.
+En **Mezclar**, vuelve a tocar una pista para detener solo esa grabación, incluso desde otro botón con el mismo audio. Si vuelves a tocarla, empieza desde el principio. Se respeta el fundido de salida configurado.
 
 ## Compilaciones
 

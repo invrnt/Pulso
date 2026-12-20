@@ -45,7 +45,7 @@ Join the phone’s hotspot from the computer or use the same Wi-Fi network. Open
 
 On a touchscreen, hold the volume slider with one finger and tap sound pads with another.
 
-In **Mix**, tapping the same recording again restarts it, even from a different pad. Tapping the same looping pad stops it. Different recordings still overlap.
+In **Mix**, tap a playing recording again to stop just that track, even from another pad with the same audio. Tap again to start it from the beginning. The configured fade-out applies.
 
 ## First session
 

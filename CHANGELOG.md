@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.3
+
+- Tap a playing recording in Mix to stop it without interrupting other tracks.
+
 ## 2.5.2
 
 - Hold the volume slider with one finger and tap sound pads with another on the mobile remote.

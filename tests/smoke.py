@@ -111,13 +111,17 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
                 "duration",
                 pc.evaluate("active[0].media.duration"),
             )
-            for i in (0, 1, 0, 1):
+            for i in (0, 1):
+                pads.first.click()
+                pc.wait_for_function("!active.length")
                 pads.nth(i).click()
                 pc.wait_for_function(
                     f'active.length===1 && active[0].id==="1-{i}" && active[0].started'
                 )
             pads.nth(2).click()
             pc.wait_for_function("active.length===2")
+            pads.nth(1).click()
+            pc.wait_for_function('active.length===1 && active[0].id==="1-2"')
             phone.click("#stop")
             pc.wait_for_function("!active.length")
             assert not media_requests and not errors, (media_requests, errors)
@@ -213,6 +217,19 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         expect(phone.locator("#level")).to_have_text("100%")
         pc.click("#mixMode")
         expect(phone.locator("#mixMode")).to_have_attribute("aria-pressed", "true")
+        # Use a non-looping pad in Mix while the first pad loops.
+        phone.locator(".pad").first.click()
+        pc.wait_for_function("active.length === 1")
+        pc.evaluate("""async () => {
+            const id = index + "-1";
+            await play(id);
+            if (active.length !== 2) throw Error("Mix failed");
+            await play(id);
+            if (active.length !== 1 || active[0].id !== index + "-0")
+                throw Error("Mix did not stop just the selected recording");
+        }""")
+        phone.click("#stop")
+        pc.wait_for_function("!active.length")
         phone.click("main > details > summary")
         with phone.expect_download() as exp:
             phone.click("#export")
